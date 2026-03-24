@@ -10,6 +10,8 @@ const PORT = process.env.PORT
 
 
 const authRoutes = require("./routes/auth")
+const { socketHandler } = require('./socket/socket')
+const messageRoutes = require("./routes/message");
 
 
 const app = express()
@@ -20,26 +22,19 @@ app.use(express.json())
 
 //socket io server setup
 const server = http.createServer(app)
-const io = new Server(server)
 
-io.on('connection', (socket)=>{
-    console.log("user connected : ", socket.id)
-    
-    socket.on('message', (data)=>{
-        console.log("message received : ", data)
+const io = new Server(server,{
+     cors:{
+        origin:"*"
+    }
+}) ;
 
-        io.emit('message', data)
-    })
-
-    socket.on('disconnect', ()=>{
-        console.log("user disconnected : ", socket.id)
-    })
-})
-
+socketHandler(io)
 
 
 // routes
 app.use("/api/auth", authRoutes)
+app.use("/api/messages", messageRoutes);
 
 
 // calling mongoDB connection function
@@ -47,6 +42,6 @@ connectDB()
 
 
 
-app.listen(PORT, ()=>{
-    console.log(`server successfully running on ${PORT}`)
-})
+server.listen(PORT, () => {
+  console.log(`Server running on ${PORT}`);
+});

@@ -154,12 +154,19 @@ const getCurrentUser = async (req, res) => {
 };
 
 
+const getAllUsers = async (req, res) => {
+  const users = await User.find().select("-password")
+  res.json(users)
+}
+
+
 
 module.exports = {
   registerUser,
   loginUser,
   changePassword,
-  getCurrentUser
+  getCurrentUser,
+  getAllUsers
 };
 
 
