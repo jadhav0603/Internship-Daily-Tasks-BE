@@ -1,8 +1,16 @@
 {
   "name": "be_vijay_jadhav",
   "version": "1.0.0",
-  "description": "this is the basic practice project here we manage our backend code",
-  "main": "server.js",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "nodemon server.js",
+    "start": "node server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
   "dependencies": {
     "accepts": "^2.0.0",
     "anymatch": "^3.1.3",
@@ -73,9 +81,6 @@
     "mongodb": "^7.1.0",
     "mongodb-connection-string-url": "^7.0.1",
     "mongoose": "^9.3.1",
-    "mpath": "^0.9.0",
-    "mquery": "^6.0.0",
-    "ms": "^2.1.3",
     "multer": "^2.1.1",
     "negotiator": "^1.0.0",
     "nodemon": "^3.1.14",
