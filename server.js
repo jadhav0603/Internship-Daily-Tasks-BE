@@ -2,25 +2,46 @@ const express = require('express')
 const cors = require('cors')
 require('dotenv').config()
 const connectDB = require('./config/db')
+const http = require('http')
+const { Server } = require('socket.io')
 
 
-const userData = require('./routes/users')
-const createContact = require('./routes/contactRoute')
+const PORT = process.env.PORT
+
+
+const authRoutes = require("./routes/auth")
+const { socketHandler } = require('./socket/socket')
+const messageRoutes = require("./routes/message");
+
 
 const app = express()
 app.use(cors())
-const PORT = process.env.PORT
-
 app.use(express.json())
 
 
 
-app.use('/users', userData)
-app.use('/contact', createContact)
-app.use("/uploads", express.static("uploads"))
+//socket io server setup
+const server = http.createServer(app)
 
+const io = new Server(server,{
+     cors:{
+        origin:"*"
+    }
+}) ;
+
+socketHandler(io)
+
+
+// routes
+app.use("/api/auth", authRoutes)
+app.use("/api/messages", messageRoutes);
+
+
+// calling mongoDB connection function
 connectDB()
 
-app.listen(PORT, ()=>{
-    console.log(`server successfully running on ${PORT}`)
-})
+
+
+server.listen(PORT, () => {
+  console.log(`Server running on ${PORT}`);
+});
