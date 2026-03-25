@@ -76,6 +76,17 @@ socket.on("seenMessages", async ({ senderId, receiverId }) => {
       if (receiverSocket) io.to(receiverSocket).emit("stopTyping");
     });
 
+
+    socket.on("sendGroupMessage", async ({ groupId, senderId, text }) => {
+  const msg = await GroupMessage.create({
+    groupId,
+    sender: senderId,
+    text
+  });
+
+  io.emit("receiveGroupMessage", msg);
+});
+
     // socket.on("disconnect", () => {
     //   for (let [key, value] of onlineUsers.entries()) {
     //     if (value === socket.id) onlineUsers.delete(key);
