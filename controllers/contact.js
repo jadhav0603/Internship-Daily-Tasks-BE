@@ -1,38 +1,6 @@
 const Contact = require("../schemas/contactModel");
 
-// const createContact = async (req, res) => {
-//   try {
-//     const { name, email, subject, message } = req.body;
 
-//     if (!name || !email || !subject || !message) {
-//       return res.status(400).json({
-//         message: "All fields are required.",
-//       });
-//     }
-
-//     const newContact = await Contact.create({
-//       name,
-//       email,
-//       subject,
-//       message,
-//     });
-
-//     return res.status(201).json({
-//       message: "Your message has been sent successfully.",
-//       data: newContact,
-//     });
-//   } catch (error) {
-//     console.error("Create Contact Error:", error.message);
-//     return res.status(500).json({
-//       message: "Server error while sending message.",
-//     });
-//   }
-// };
-
-
-// const Contact = require("../models/contactModel");
-
-// Create contact
 const createContact = async (req, res) => {
   try {
     const { name, email, subject, message } = req.body;
