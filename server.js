@@ -14,6 +14,9 @@ const authRoutes = require("./routes/auth")
 const messageRoutes = require("./routes/message")
 const { socketHandler } = require('./socket/socket')
 
+
+const firebaseAuthRoutes = require('./routes/firebaseauthRoutes')
+
 const app = express()
 app.use(cors())
 app.use(express.json())
@@ -38,12 +41,12 @@ app.use('/users', userData)
 app.use('/contact', createContact)
 app.use("/uploads", express.static("uploads"))
 
-
 // task-2
 app.use("/api/auth", authRoutes)
 app.use("/api/messages", messageRoutes)
 
-
+//task-3
+app.use('/api/', firebaseAuthRoutes )
 
 
 // MongoDB connection call
