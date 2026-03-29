@@ -19,7 +19,7 @@ const missionProgressRoutes = require('./routes/rewardhub/missionProgress')
 const getUserMissions = require('./routes/rewardhub/getUserMissions') 
 const rewardRoutes = require('./routes/rewardhub/rewardClaim')
 const userRoutes = require("./routes/rewardhub/userRoutes");
-
+const leaderboardRoute = require("./routes/rewardhub/leaderboard")
 
 const app = express()
 app.use(cors())
@@ -55,6 +55,7 @@ app.use('/api/missions',missionProgressRoutes)
 app.use("/api/missions", getUserMissions)
 app.use("/api/reward", rewardRoutes)
 app.use("/api/user", userRoutes)
+app.use("/api/leaderboard", leaderboardRoute);
 
 
 // MongoDB connection call
