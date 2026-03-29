@@ -14,8 +14,12 @@ const authRoutes = require("./routes/auth")
 const messageRoutes = require("./routes/message")
 const { socketHandler } = require('./socket/socket')
 
-
 const firebaseAuthRoutes = require('./routes/firebaseauthRoutes')
+const missionProgressRoutes = require('./routes/rewardhub/missionProgress')
+const getUserMissions = require('./routes/rewardhub/getUserMissions') 
+const rewardRoutes = require('./routes/rewardhub/rewardClaim')
+const userRoutes = require("./routes/rewardhub/userRoutes");
+
 
 const app = express()
 app.use(cors())
@@ -39,7 +43,7 @@ socketHandler(io)
 app.use("/tasks", taskRoutes)
 app.use('/users', userData)
 app.use('/contact', createContact)
-app.use("/uploads", express.static("uploads"))
+app.use("/uploads", express.static("upfdloads"))
 
 // task-2
 app.use("/api/auth", authRoutes)
@@ -47,6 +51,10 @@ app.use("/api/messages", messageRoutes)
 
 //task-3
 app.use('/api/', firebaseAuthRoutes )
+app.use('/api/missions',missionProgressRoutes)
+app.use("/api/missions", getUserMissions)
+app.use("/api/reward", rewardRoutes)
+app.use("/api/user", userRoutes)
 
 
 // MongoDB connection call

@@ -3,6 +3,8 @@ const admin = require("../config/firebaseAdmin.js");
 const verifyToken = async (req, res, next) => {
   const { token } = req.body;
 
+  // console.log("👉 Verifying token:", token);
+
   if (!token) return res.status(401).send("No token");
 
   try {
