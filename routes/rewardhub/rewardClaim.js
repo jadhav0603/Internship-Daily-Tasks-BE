@@ -3,6 +3,8 @@ const verifyToken = require("../../middleware/verifyFirebaseToken");
 const User = require("../../models/rewardhub/user");
 const UserMission = require("../../models/rewardhub/userMission");
 const Mission = require("../../models/rewardhub/mission");
+const RewardConfig = require("../../models/rewardhub/rewardConfig");
+
 
 const router = express.Router();
 
@@ -137,6 +139,136 @@ router.post("/claim", verifyToken, async (req, res) => {
     console.error("🔥 ERROR in claim route:", err);
     res.status(500).json({ message: err.message });
   }
+});
+
+
+// router.post("/claim", verifyToken, async (req, res) => {
+//   try {
+//     const uid = req.user.uid;
+//     const user = await User.findOne({ uid });
+
+//     const today = new Date().toDateString();
+//     const lastClaim = user.lastRewardClaim
+//       ? new Date(user.lastRewardClaim).toDateString()
+//       : null;
+
+//     const yesterday = new Date();
+//     yesterday.setDate(yesterday.getDate() - 1);
+//     const yesterdayStr = yesterday.toDateString();
+
+//     // ❌ Already claimed
+//     if (lastClaim === today) {
+//       return res.status(400).json({
+//         message: "Already claimed today",
+//       });
+//     }
+
+//     // ❌ Missed day → reset
+//     if (lastClaim && lastClaim !== yesterdayStr) {
+//       user.streakDay = 1;
+//     } else {
+//       user.streakDay += 1;
+//     }
+
+//     // 🔁 Cycle reset after day 7
+//     if (user.streakDay > 7) {
+//       user.streakDay = 1;
+//     }
+
+//     // 💰 Get reward from DB
+//     const reward = await RewardConfig.findOne({
+//       day: user.streakDay,
+//     });
+
+//     const coins = reward?.coins || 10;
+
+//     user.points += coins;
+//     user.lastRewardClaim = new Date();
+
+//     await user.save();
+
+//     res.json({
+//       message: `Day ${user.streakDay} reward claimed`,
+//       points: user.points,
+//       streak: user.streak,
+//       day: user.streakDay,
+//       coins,
+//     });
+//   } catch (err) {
+//     res.status(500).json({ message: err.message });
+//   }
+// });
+
+
+
+// router.post("/status", verifyToken, async (req, res) => {
+//   try {
+//     const uid = req.user.uid;
+
+//     console.log(`Status request: UID=${uid}`);
+
+//     const user = await User.findOne({ uid });
+
+//     if (!user) {
+//       return res.status(404).json({ message: "User not found" });
+//     }
+
+//     const today = new Date().toDateString();
+//     const last = user.lastClaimDate
+//       ? new Date(user.lastClaimDate).toDateString()
+//       : null;
+
+//     let canClaim = false;
+
+//     if (!last) {
+//       // 🆕 First time user
+//       canClaim = true;
+//     } else if (today !== last) {
+//       canClaim = true;
+//     }
+
+//     // ⏳ next claim time (for timer)
+//     let nextClaimTime = null;
+
+//     if (user.lastClaimDate) {
+//       const next = new Date(user.lastClaimDate);
+//       next.setDate(next.getDate() + 1);
+//       nextClaimTime = next;
+//     }
+
+//     res.json({
+//       currentDay: user.currentDay || 1,
+//       lastClaimDate: user.lastClaimDate || null,
+//       canClaim,
+//       nextClaimTime,
+//       points: user.points || 0,
+//     });
+
+//   } catch (err) {
+//     console.error(err);
+//     res.status(500).json({ message: err.message });
+//   }
+// });
+
+
+router.post("/status", verifyToken, async (req, res) => {
+  const uid = req.user.uid;
+  const user = await User.findOne({ uid });
+
+  console.log("/status route ", {uid, user})
+  const today = new Date().toDateString();
+  const lastClaim = user.lastRewardClaim
+    ? new Date(user.lastRewardClaim).toDateString()
+    : null;
+
+  const rewards = await RewardConfig.find().sort({ day: 1 });
+
+  res.json({
+    claimed: lastClaim === today,
+    currentDay: user.streakDay,
+    rewards,
+    lastClaimDate: user.lastRewardClaim,
+  });
 });
 
 module.exports = router;

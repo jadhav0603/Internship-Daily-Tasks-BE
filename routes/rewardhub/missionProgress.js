@@ -6,7 +6,7 @@ const User = require("../../models/rewardhub/user");
 const Mission = require("../../models/rewardhub/mission");
 const UserMission = require("../../models/rewardhub/userMission");
 
-
+// ✅ GET MISSIONS
 router.post("/", verifyToken, async (req, res) => {
   try {
     const uid = req.user.uid;
@@ -14,7 +14,8 @@ router.post("/", verifyToken, async (req, res) => {
     const user = await User.findOne({ uid });
     const missions = await Mission.find();
 
-    let userMission = await UserMission.findOne({ userId: user._id });
+    let userMission = await UserMission.findOne({ userId: user._id })
+      .populate("missions.missionId");
 
     if (!userMission) {
       userMission = await UserMission.create({
@@ -32,54 +33,7 @@ router.post("/", verifyToken, async (req, res) => {
 });
 
 
-
-// router.post("/complete/:missionId", verifyToken, async (req, res) => {
-//   try {
-//     const uid = req.user.uid;
-
-//     const mission = await Mission.findById(req.params.missionId);
-
-//     if (!mission) return res.status(404).json({ message: "Mission not found" });
-
-//     let userMission = await UserMission.findOne({
-//       userId: uid,
-//       missionId: mission._id,
-//     });
-
-//     if (!userMission) {
-//       userMission = await UserMission.create({
-//         userId: uid,
-//         missionId: mission._id,
-//         progress: 1,
-//       });
-//     } else {
-//       userMission.progress += 1;
-//     }
-
-//     // ✅ Check completed
-//     if (userMission.progress >= mission.count) {
-//       userMission.completed = true;
-
-//       // 🎁 Give reward
-//       const user = await User.findOne({ uid });
-//       user.points += mission.reward;
-//       await user.save();
-//     }
-
-//     await userMission.save();
-
-//     res.json({
-//       message: "Mission updated",
-//       userMission,
-//     });
-
-//   } catch (err) {
-//     console.error(err);
-//     res.status(500).json({ message: "Error updating mission" });
-//   }
-// });
-
-
+// ✅ UPDATE PROGRESS
 router.post("/progress", verifyToken, async (req, res) => {
   try {
     const uid = req.user.uid;
@@ -101,53 +55,60 @@ router.post("/progress", verifyToken, async (req, res) => {
 
     const today = new Date().toDateString();
 
+    // 🚫 Prevent duplicate claim per day
+    if (action === "CLAIM_DAILY") {
+      const lastClaim = user.lastRewardClaim
+        ? new Date(user.lastRewardClaim).toDateString()
+        : null;
+
+      if (lastClaim === today) {
+        return res.json({ message: "Already updated today" });
+      }
+    }
+
+    // 🔥 MAIN LOOP
     missions.forEach((mission) => {
       let existing = userMission.missions.find(
         (m) => m.missionId.toString() === mission._id.toString()
       );
 
+      // 🆕 Create if not exists
       if (!existing) {
         existing = {
           missionId: mission._id,
           progress: 0,
           completed: false,
-          lastUpdated: null, // ✅ ADD THIS FIELD
         };
         userMission.missions.push(existing);
       }
 
       if (existing.completed) return;
 
-      // 🚫 Prevent duplicate update same day
-      const lastUpdated = existing.lastUpdated
-        ? new Date(existing.lastUpdated).toDateString()
-        : null;
-
-      if (lastUpdated === today) return;
-
       // =========================
-      // 🔥 MAIN LOGIC START
+      // 🎯 ACTION LOGIC
       // =========================
-
-      // ✅ DAILY + WEEKLY CLAIM (same action)
       if (action === "CLAIM_DAILY") {
-        
-        // 🔥 DAILY MISSIONS
-        if (mission.type === "Daily") {
-           existing.progress = Math.min(existing.progress + 1, mission.count);
+
+        // 🔥 STREAK MISSIONS (PRIORITY FIRST)
+        if (mission.mission_name.includes("Streak")) {
+          existing.progress = user.streak;
+        }
+
+        // 🔥 DAILY MISSIONS (EXCLUDE STREAK)
+        else if (mission.type === "Daily") {
+          existing.progress = Math.min(
+            existing.progress + 1,
+            mission.count
+          );
         }
 
         // 🔥 WEEKLY MISSIONS
-        if (mission.type === "Weekly") {
-          existing.progress = Math.min(existing.progress + 1, mission.count);
+        else if (mission.type === "Weekly") {
+          existing.progress = Math.min(
+            existing.progress + 1,
+            mission.count
+          );
         }
-
-        // 🔥 STREAK MISSIONS
-        if (mission.mission_name.includes("Streak")) {
-           existing.progress = Math.min(existing.progress + 1, mission.count);
-        }
-
-        existing.lastUpdated = new Date(); // ✅ mark updated
       }
 
       // =========================

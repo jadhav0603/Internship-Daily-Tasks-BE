@@ -47,6 +47,10 @@ const userSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+    streakDay: {
+  type: Number,
+  default: 1,
+},
   },
   {
     timestamps: true, 

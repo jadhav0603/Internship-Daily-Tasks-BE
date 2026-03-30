@@ -41,6 +41,10 @@ const userMissionSchema = new mongoose.Schema(
       type: [missionProgressSchema],
       default: [], 
     },
+    lastUpdated: {
+  type: Date,
+  default: null,
+}
   },
   { timestamps: true }
 );

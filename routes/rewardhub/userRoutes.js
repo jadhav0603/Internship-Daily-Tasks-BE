@@ -1,59 +1,76 @@
 const express = require("express");
-const router = express.Router();
-const verifyToken = require("../../middleware/verifyFirebaseToken");
-const User = require("../../models/rewardhub/user");
+const verifyToken = require('../../middleware/verifyFirebaseToken')
+const User = require('../../models/rewardhub/user')
 
-// GET CURRENT USER
+const router = express.Router();
+
 router.post("/me", verifyToken, async (req, res) => {
   try {
     const uid = req.user.uid || req.user.user_id;
+    const email = req.user.email;
+    const name = req.user.name || req.body.name;
+    const picture = req.user.picture;
 
-    const user = await User.findOne({ uid });
+    console.log("/me route UID:", uid);
 
-    const today = new Date().toDateString();
-
-const lastLogin = user.lastLoginDate
-  ? new Date(user.lastLoginDate).toDateString()
-  : null;
-
-const yesterday = new Date();
-yesterday.setDate(yesterday.getDate() - 1);
-const yesterdayStr = yesterday.toDateString();
-
-
-if (lastLogin === today) {
-  console.log("Already logged in today → no streak change");
-}
-
-
-else if (lastLogin === yesterdayStr) {
-  user.streak += 1;
-}
-
-
-else {
-  user.streak = 1;
-}
-
-
-user.lastLoginDate = new Date();
+    let user = await User.findOne({ uid });
 
     if (!user) {
-      return res.status(404).json({ message: "User not found" });
+      user = await User.create({
+        uid,
+        name: name,
+        email,
+        photoURL: picture || "",
+        streak: 1,
+        lastLoginDate: new Date(),
+      });
+
+      return res.json({
+        message: "New user created",
+        user,
+      });
     }
 
+    // streak logic
+    const today = new Date().toDateString();
+
+    const lastLogin = user.lastLoginDate
+      ? new Date(user.lastLoginDate).toDateString()
+      : null;
+
+    if (!lastLogin) {
+      user.streak = 1;
+    } 
+    else if (today === lastLogin) {
+      // same day → do nothing
+    } 
+    else {
+      const yesterday = new Date();
+      yesterday.setDate(yesterday.getDate() - 1);
+
+      if (lastLogin === yesterday.toDateString()) {
+        user.streak += 1; // 🔥 continue streak
+      } else {
+        user.streak = 1; // ❌ streak broken
+      }
+    }
+
+    // update last login date
+    user.lastLoginDate = new Date();
+
+    await user.save();
+  
+
     res.json({
-      uid: user.uid,
-      email: user.email,
-      points: user.points,
-      streak: user.streak,
-      lastLoginDate: user.lastLoginDate,
+      message: "User exists",
+      user,
     });
 
   } catch (err) {
-    console.error("🔥 /me error:", err);
-    res.status(500).json({ message: err.message });
+    console.error(err);
+    res.status(500).json({ message: "Server error" });
   }
 });
+
 
 module.exports = router;

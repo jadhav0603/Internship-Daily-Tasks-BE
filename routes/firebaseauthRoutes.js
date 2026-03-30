@@ -11,7 +11,7 @@ router.post("/verify", verifyToken, async (req, res) => {
     const name = req.user.name || req.body.name;
     const picture = req.user.picture;
 
-    console.log("UID:", uid);
+    console.log("verify route UID:", uid);
 
     let user = await User.findOne({ uid });
 
@@ -25,10 +25,10 @@ router.post("/verify", verifyToken, async (req, res) => {
         lastLoginDate: new Date(),
       });
 
-      return res.json({
-        message: "New user created",
+      return res.json(
+        // message: "New user created",
         user,
-      });
+      );
     }
 
     // streak logic
@@ -61,10 +61,10 @@ router.post("/verify", verifyToken, async (req, res) => {
     await user.save();
   
 
-    res.json({
-      message: "User exists",
+    res.json(
+      // message: "User exists",
       user,
-    });
+    );
 
   } catch (err) {
     console.error(err);
