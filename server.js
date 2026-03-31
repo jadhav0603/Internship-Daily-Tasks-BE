@@ -21,6 +21,7 @@ const rewardRoutes = require('./routes/rewardhub/rewardClaim')
 // const userRoutes = require("./routes/rewardhub/userRoutes");
 const leaderboardRoute = require("./routes/rewardhub/leaderboard")
 const gameRewardRoute = require("./routes/rewardhub/gameReward")
+const historyRoutes = require("./routes/rewardhub/claimedHistoryRoutes");
 
 
 
@@ -60,6 +61,7 @@ app.use("/api/reward", rewardRoutes)
 // app.use("/api/user", userRoutes)
 app.use("/api/leaderboard", leaderboardRoute);
 app.use("/api/game", gameRewardRoute)
+app.use("/api", historyRoutes)
 
 // MongoDB connection call
 connectDB()
