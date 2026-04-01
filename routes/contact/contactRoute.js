@@ -1,7 +1,7 @@
 const express = require('express')
 const router = express.Router()
 
-const {createContact, getAllContacts, getSingleContact} = require('../controllers/contact') 
+const {createContact, getAllContacts, getSingleContact} = require('../../controllers/contactForm/contact') 
 
 router.post('/addContact', createContact)
 router.get("/getContact", getAllContacts);

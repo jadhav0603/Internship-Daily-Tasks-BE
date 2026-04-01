@@ -1,4 +1,4 @@
-const Contact = require("../schemas/contactModel");
+const Contact = require("../../models/contact/contactModel");
 
 
 const createContact = async (req, res) => {

@@ -6,15 +6,15 @@ const http = require('http')
 const { Server } = require('socket.io')
 
 // routes
-const userData = require('./routes/users')
-const createContact = require('./routes/contactRoute')
-const taskRoutes = require("./routes/dailyTask");
+const userData = require('./routes/userCard/users')
+const createContact = require('./routes/contact/contactRoute')
+const taskRoutes = require("./routes/dailyTask/dailyTask");
 
-const authRoutes = require("./routes/auth")
-const messageRoutes = require("./routes/message")
+const authRoutes = require("./routes/chatMessaging/auth")
+const messageRoutes = require("./routes/chatMessaging/message")
 const { socketHandler } = require('./socket/socket')
 
-const firebaseAuthRoutes = require('./routes/firebaseauthRoutes')
+const firebaseAuthRoutes = require('./routes/rewardhub/firebaseauthRoutes')
 const missionProgressRoutes = require('./routes/rewardhub/missionProgress')
 const getUserMissions = require('./routes/rewardhub/getUserMissions') 
 const rewardRoutes = require('./routes/rewardhub/rewardClaim')
@@ -47,7 +47,7 @@ socketHandler(io)
 app.use("/tasks", taskRoutes)
 app.use('/users', userData)
 app.use('/contact', createContact)
-app.use("/uploads", express.static("upfdloads"))
+app.use("/uploads", express.static("uploads"))
 
 // task-2
 app.use("/api/auth", authRoutes)

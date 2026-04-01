@@ -1,4 +1,4 @@
-const Task = require("../models/Task");
+const Task = require("../../models/dailyTask/Task");
 
 
 const addTask = async (req, res) => {

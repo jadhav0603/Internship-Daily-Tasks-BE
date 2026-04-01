@@ -1,9 +1,9 @@
 const express = require('express')
 const router = express.Router()
-const upload = require("../middlewares/upload")
+const upload = require("../../middleware/upload")
 
 
-const {addUser, getUser, updateUser, deleteUser} = require('../controllers/user')
+const {addUser, getUser, updateUser, deleteUser} = require('../../controllers/userCard/user')
 
 
 router.post('/addUser',upload.single('photo'),addUser)

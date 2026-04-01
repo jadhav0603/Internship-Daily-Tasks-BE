@@ -1,6 +1,6 @@
 const express = require("express");
-const verifyToken = require('../middleware/verifyFirebaseToken')
-const User = require('../models/rewardhub/user')
+const verifyToken = require('../../middleware/verifyFirebaseToken')
+const User = require('../../models/rewardhub/user')
 
 const router = express.Router();
 

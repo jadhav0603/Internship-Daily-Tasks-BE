@@ -1,4 +1,4 @@
-const userModel = require('../schemas/userModel')
+const userModel = require('../../models/userCard/userModel')
 
 // add new user
 const addUser = async (req, res) => {

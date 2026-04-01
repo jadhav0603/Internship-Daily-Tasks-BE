@@ -1,7 +1,7 @@
 const express = require("express");
 const router = express.Router();
 
-const { addTask, getTasks, deleteTask } = require("../controllers/dailyTask");
+const { addTask, getTasks, deleteTask } = require("../../controllers/dailyTask/dailyTask");
 
 
 router.post("/addTask", addTask);

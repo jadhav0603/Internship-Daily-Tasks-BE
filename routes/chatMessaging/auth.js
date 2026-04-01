@@ -1,8 +1,8 @@
 const express = require("express");
 const router = express.Router();
 
-const { registerUser, loginUser, changePassword, getCurrentUser,getAllUsers } = require("../controllers/authController");
-const authMiddleware = require("../middleware/authMiddleware");
+const { registerUser, loginUser, changePassword, getCurrentUser,getAllUsers } = require("../../controllers/chatMessaging/authController");
+const authMiddleware = require("../../middleware/authMiddleware");
 
 
 

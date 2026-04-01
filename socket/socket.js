@@ -1,5 +1,5 @@
-const Message = require("../models/Message");
-const user = require('../models/user')
+const Message = require("../models/chatMessaging/Message");
+const user = require('../models/chatMessaging/user')
 
 let onlineUsers = new Map();
 

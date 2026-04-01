@@ -1,6 +1,6 @@
 const router = require("express").Router();
 const mongoose = require('mongoose')
-const Message = require('../models/Message')
+const Message = require('../../models/chatMessaging/Message')
 
 
 router.get("/unread/:userId", async (req, res) => {
