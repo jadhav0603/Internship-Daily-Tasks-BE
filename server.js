@@ -12,6 +12,7 @@ const taskRoutes = require("./routes/dailyTask/dailyTask");
 
 const authRoutes = require("./routes/chatMessaging/auth")
 const messageRoutes = require("./routes/chatMessaging/message")
+const groupRoutes = require("./routes/chatMessaging/group")
 const { socketHandler } = require('./socket/socket')
 
 const firebaseAuthRoutes = require('./routes/rewardhub/firebaseauthRoutes')
@@ -52,6 +53,7 @@ app.use("/uploads", express.static("uploads"))
 // task-2
 app.use("/api/auth", authRoutes)
 app.use("/api/messages", messageRoutes)
+app.use("/api/groups", groupRoutes)
 
 //task-3
 app.use('/api/', firebaseAuthRoutes )

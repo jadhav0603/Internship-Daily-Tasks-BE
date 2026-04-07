@@ -1,4 +1,4 @@
-// models/message.js
+// models/Message.js
 const mongoose = require("mongoose");
 
 const messageSchema = new mongoose.Schema(
@@ -11,7 +11,11 @@ const messageSchema = new mongoose.Schema(
     receiver: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "chat_users",
-      required: true,
+      // Not required for group messages
+    },
+    groupId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "groups",
     },
     text: {
       type: String,
@@ -26,10 +30,16 @@ const messageSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    readBy: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "chat_users",
+      }
+    ]
   },
   { timestamps: true }
 );
 
 const Message = mongoose.model("messages", messageSchema);
 
-module.exports = Message
+module.exports = Message;

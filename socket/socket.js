@@ -1,16 +1,36 @@
 const Message = require("../models/chatMessaging/Message");
+const Group = require("../models/chatMessaging/Group");
 const user = require('../models/chatMessaging/user')
 
 let onlineUsers = new Map();
 
 const socketHandler = (io) => {
   io.on("connection", (socket) => {
-    socket.on("join", (userId) => {
+    
+    socket.on("join", async (userId) => {
       onlineUsers.set(userId, socket.id);
+      
+      try {
+        const groups = await Group.find({ members: userId });
+        groups.forEach(g => {
+          socket.join(g._id.toString());
+        });
+      } catch (err) {
+        console.error("Error joining groups:", err);
+      }
+
       io.emit("onlineUsers", Array.from(onlineUsers.keys()));
     });
 
-    // SEND MESSAGE
+    socket.on("joinGroup", (groupId) => {
+      socket.join(groupId);
+    });
+
+    socket.on("leaveGroup", (groupId) => {
+      socket.leave(groupId);
+    });
+
+    // SEND PRIVATE MESSAGE
     socket.on("sendMessage", async ({ senderId, receiverId, text }) => {
       const message = await Message.create({
         sender: senderId,
@@ -25,7 +45,6 @@ const socketHandler = (io) => {
       if (receiverSocket) {
         message.status = "delivered";
         await message.save();
-
         io.to(receiverSocket).emit("receiveMessage", message);
       }
 
@@ -34,77 +53,79 @@ const socketHandler = (io) => {
       }
     });
 
-socket.on("seenMessages", async ({ senderId, receiverId }) => {
-  await Message.updateMany(
-    {
-      sender: senderId,
-      receiver: receiverId,
-      status: { $ne: "seen" },
-    },
-    { status: "seen" }
-  );
-
-  const senderSocket = onlineUsers.get(senderId);
-  const receiverSocket = onlineUsers.get(receiverId);
-
-
-  if (senderSocket) {
-    io.to(senderSocket).emit("messagesSeen", { senderId });
-  }
-
-  if (receiverSocket) {
-    io.to(receiverSocket).emit("messagesSeen", { senderId });
-  }
-});
-
-
-//     socket.on("messagesSeen", ({ senderId }) => {
-//   setMessages((prev) =>
-//     prev.map((m) =>
-//       m.sender.toString() === senderId ? { ...m, status: "seen" } : m
-//     )
-//   );
-// });
-
-    socket.on("typing", ({ receiverId }) => {
-      const receiverSocket = onlineUsers.get(receiverId);
-      if (receiverSocket) io.to(receiverSocket).emit("typing");
-    });
-
-    socket.on("stopTyping", ({ receiverId }) => {
-      const receiverSocket = onlineUsers.get(receiverId);
-      if (receiverSocket) io.to(receiverSocket).emit("stopTyping");
-    });
-
-
+    // SEND GROUP MESSAGE
     socket.on("sendGroupMessage", async ({ groupId, senderId, text }) => {
-  const msg = await GroupMessage.create({
-    groupId,
-    sender: senderId,
-    text
-  });
+      let message = await Message.create({
+        groupId,
+        sender: senderId,
+        text,
+        status: "sent",
+        readBy: [senderId]
+      });
 
-  io.emit("receiveGroupMessage", msg);
-});
+      await Group.findByIdAndUpdate(groupId, { lastMessage: message._id });
+      message = await message.populate("sender", "firstName lastName profile");
 
-    // socket.on("disconnect", () => {
-    //   for (let [key, value] of onlineUsers.entries()) {
-    //     if (value === socket.id) onlineUsers.delete(key);
-    //   }
-    //   io.emit("onlineUsers", Array.from(onlineUsers.keys()));
-    // });
+      io.to(groupId).emit("receiveMessage", message);
+    });
+
+    socket.on("seenMessages", async ({ senderId, receiverId, groupId }) => {
+      if (groupId) {
+        await Message.updateMany(
+          { groupId, readBy: { $ne: senderId } },
+          { $addToSet: { readBy: senderId } }
+        );
+        io.to(groupId).emit("messagesSeen", { senderId, groupId });
+      } else {
+        await Message.updateMany(
+          {
+            sender: senderId,
+            receiver: receiverId,
+            status: { $ne: "seen" },
+            $or: [ { groupId: { $exists: false } }, { groupId: null } ]
+          },
+          { status: "seen" }
+        );
+
+        const senderSocket = onlineUsers.get(senderId);
+        const receiverSocket = onlineUsers.get(receiverId);
+
+        if (senderSocket) {
+          io.to(senderSocket).emit("messagesSeen", { senderId });
+        }
+        if (receiverSocket) {
+          io.to(receiverSocket).emit("messagesSeen", { senderId });
+        }
+      }
+    });
+
+    socket.on("typing", ({ receiverId, groupId, senderName }) => {
+      if (groupId) {
+        socket.to(groupId).emit("typing", { groupId, senderName });
+      } else {
+        const receiverSocket = onlineUsers.get(receiverId);
+        if (receiverSocket) io.to(receiverSocket).emit("typing");
+      }
+    });
+
+    socket.on("stopTyping", ({ receiverId, groupId }) => {
+      if (groupId) {
+        socket.to(groupId).emit("stopTyping", { groupId });
+      } else {
+        const receiverSocket = onlineUsers.get(receiverId);
+        if (receiverSocket) io.to(receiverSocket).emit("stopTyping");
+      }
+    });
 
     socket.on("disconnect", async () => {
       for (let [userId, socketId] of onlineUsers.entries()) {
         if (socketId === socket.id) {
           onlineUsers.delete(userId);
-
           await user.findByIdAndUpdate(userId, {
             lastSeen: new Date(),
           });
         }
       }
-
       io.emit("onlineUsers", Array.from(onlineUsers.keys()));
     });
   });
